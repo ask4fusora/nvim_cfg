@@ -54,6 +54,9 @@ arborist.setup({
         "powershell",
         "batch",
         "bash",
+        "groovy",
+        "java",
+        "kotlin",
     },
     overrides = {
         batch = { url = "https://github.com/wharflab/tree-sitter-batch" },
