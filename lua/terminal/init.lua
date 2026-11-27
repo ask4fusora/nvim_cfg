@@ -76,23 +76,44 @@ local function select_then_open_term(bufnrs)
 end
 
 ---@param winnrs integer[]
-local function hide_wins(winnrs)
-    vim.iter(winnrs):each(function(winnr)
-        ---@cast winnr integer
+---@return boolean ok
+local function hide_term_wins(winnrs)
+    return vim.iter(winnrs)
+        :map(function(winnr)
+            ---@cast winnr integer
 
-        if not vim.api.nvim_win_is_valid(winnr) then
-            return
-        end
+            if not vim.api.nvim_win_is_valid(winnr) then
+                return
+            end
 
-        vim.api.nvim_win_hide(winnr)
-    end)
+            return pcall(vim.api.nvim_win_hide, winnr)
+        end)
+        :all(function(ok)
+            ---@cast ok boolean
+            return ok
+        end)
+end
+
+---@return boolean ok
+local function open_last_active_buf()
+    local last_active_bufnr = vim.fn.bufnr("#")
+
+    if
+        last_active_bufnr ~= -1
+        and vim.api.nvim_buf_is_valid(last_active_bufnr)
+        and vim.bo[last_active_bufnr].buflisted
+    then
+        vim.api.nvim_set_current_buf(last_active_bufnr)
+        return true
+    end
+
+    return false
 end
 
 function M.toggle()
     local winnrs = opened_term_winnrs()
     if #winnrs > 0 then
-        hide_wins(winnrs)
-        return
+        return hide_term_wins(winnrs) or open_last_active_buf() or vim.cmd.new()
     end
 
     local term_bufnrs = term_buffers()
